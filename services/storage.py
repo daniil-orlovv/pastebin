@@ -60,5 +60,7 @@ class Storage:
     async def remove(self, object_name):
         try:
             self.client.remove_object(self.bucket_name, object_name)
+            return True
         except Exception:
             traceback.print_exc()
+            return False

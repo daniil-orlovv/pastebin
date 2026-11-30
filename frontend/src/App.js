@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import Editor from './components/inputs/Editor';
-import './styles/App.css'
 import { Route, Routes } from 'react-router-dom';
-import CreatedPage from './pages/CreatedPage';
-import Block from './pages/Block'
+import Block from './pages/BlockPage/BlockPage';
+import Editor from './pages/HomePage/Creator/Creator';
+import Getter from './pages/HomePage/Getter/Getter';
+import './styles/App.css';
 
 function App() {
 
@@ -18,11 +18,18 @@ function App() {
     ])
   const [block, setBlock] = useState('')
 
+  const [idBlock, setIdBlock] = useState('')
+
 
   return (
     <Routes>
       <Route path="/" element={
         <div className="App">
+          <Getter
+            idBlock={idBlock}
+            setIdBlock={setIdBlock}
+          />
+          <br />
           <Editor
             blocks={blocks}
             block={block}
@@ -31,9 +38,6 @@ function App() {
           />
         </div>
       } />
-      <Route path='/created' element={
-        <CreatedPage></CreatedPage>
-      }/>
       <Route path="/:hash_id" element={
         <Block></Block>
       } />

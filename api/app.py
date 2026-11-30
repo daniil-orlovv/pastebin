@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.routers.create import CreateRouter
 from api.routers.get import GetRouter
+from api.routers.remove import RemoveRouter
 from services.blocks import BlockService
 
 
@@ -23,7 +24,11 @@ async def init_api(service: BlockService) -> FastAPI:
     get_router_manager = GetRouter(service)
     get_router = get_router_manager.get_router()
 
+    remove_router_manager = RemoveRouter(service)
+    remove_router = remove_router_manager.get_router()
+
     app.include_router(create_router, prefix='/api')
     app.include_router(get_router, prefix='/api')
+    app.include_router(remove_router, prefix='/api')
 
     return app

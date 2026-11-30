@@ -1,8 +1,9 @@
 import logging
 import re
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Path, status
 
+from exceptions import BlockStorageError
 from services.blocks import BlockService
 
 SHORT_UUID_RE = re.compile(r'^[2-9A-HJ-NP-Za-km-z]{22}$')
@@ -23,26 +24,29 @@ class GetRouter:
         """Устанавливает роутер для эндпоинта '/get'."""
 
         @self.router.post("/get/{short_uuid}")
-        async def get_block(short_uuid: str):
+        async def get_block(
+            short_uuid: str = Path(pattern=SHORT_UUID_RE.pattern)):
             """Обрабатывает запросы, приходящие на эндпоинт /get."""
+            try:
 
-            if not SHORT_UUID_RE.fullmatch(short_uuid):
+                block = await self.service.get_block(short_uuid)
+                if not block:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail='Блок не найден',
+                    )
+                block_ttl = (None if block.ttl is None
+                            else block.ttl.strftime('%d.%m.%Y %H:%M'))
+                return {
+                    'text': block.text,
+                    'ttl': block_ttl,
+                    'views': block.views
+                }
+            except BlockStorageError as err:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail='Введите корректный uuid',
-                )
-
-            block = await self.service.get_block(short_uuid)
-            if not block:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail='Блок не найден',
-                )
-            return {
-                'text': block.text,
-                'ttl': block.ttl.strftime('%d.%m.%Y %H:%M'),
-                'views': block.views
-            }
+                    status_code=500,
+                    detail='Данные блока повреждены',
+                ) from err
 
 
     async def _handle_result(self, data: dict) -> list:

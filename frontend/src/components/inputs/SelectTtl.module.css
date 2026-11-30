@@ -1,9 +1,3 @@
-.SelectTtl__p {
-    text-align: center;
-    margin: 1px;
-}
-
-.SelectTtl__datetime {
-    display: flex;
-    gap: 2px;
-}
+.ttl { display: flex; flex-direction: column; gap: 6px; }
+.ttl__label { font-size: 13px; color: var(--muted); }
+.ttl__row { display: flex; gap: 8px; }
