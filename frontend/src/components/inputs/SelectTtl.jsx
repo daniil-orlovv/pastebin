@@ -2,13 +2,9 @@ import classes from './SelectTtl.module.css'
 
 const SelectTtl = ( { dateTtl, setDateTtl, timeTtl, setTimeTtl }) => {
   return (
-    <div>
-        <div>
-            <p className={classes.SelectTtl__p}>
-                Дата и время удаления
-            </p>
-        </div>
-        <div className={classes.SelectTtl__datetime}>
+    <div className={classes.ttl}>
+        <label className={classes.ttl__label}>Дата и время удаления</label>
+        <div className={classes.ttl__row}>
             <input
             type="date"
             value={dateTtl}
@@ -26,7 +22,6 @@ const SelectTtl = ( { dateTtl, setDateTtl, timeTtl, setTimeTtl }) => {
             >
             </input>
         </div>
-
     </div>
   )
 }

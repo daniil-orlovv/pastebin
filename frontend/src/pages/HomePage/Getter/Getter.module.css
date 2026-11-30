@@ -1,0 +1,23 @@
+/* .Getter {
+    text-align: left;
+}
+
+.Getter__input {
+    width: 350px;
+}
+
+.Getter__form {
+    display: flex;
+    gap: 20px;
+} */
+
+.Getter {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.Getter h3 { margin: 0 0 12px; font-size: 16px; }
+.Getter__form { display: flex; gap: 12px; }
+.Getter__input { flex: 1; min-width: 0; }

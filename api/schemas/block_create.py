@@ -6,8 +6,8 @@ TTL_FORMAT = '%d-%m-%Y %H:%M'
 
 
 class BlockCreate(BaseModel):
-    text: str = Field(min_length=1, max_length=5000)
-    ttl: datetime
+    text: str = Field(min_length=1)
+    ttl: datetime | None = None
 
     @field_validator('text')
     @classmethod
@@ -20,6 +20,8 @@ class BlockCreate(BaseModel):
     @field_validator('ttl', mode='before')
     @classmethod
     def parse_ttl(cls, value):
+        if value is None or value == '':
+            return None
         if isinstance(value, str):
             try:
                 return datetime.strptime(value, TTL_FORMAT)
@@ -31,7 +33,9 @@ class BlockCreate(BaseModel):
 
     @field_validator('ttl')
     @classmethod
-    def ttl_in_future(cls, value: datetime) -> datetime:
+    def ttl_in_future(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
         if value <= datetime.now():
             raise ValueError('Дата окончания должна быть в будущем')
         return value

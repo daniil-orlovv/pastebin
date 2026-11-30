@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import RowMapping, func, select, update
@@ -57,7 +58,7 @@ class BlockRepository(BaseRepository[Block]):
             await session.execute(stmt)
             await session.commit()
 
-    async def remove(self, uuid: UUID) -> bool:
+    async def remove(self, uuid: str) -> bool:
 
         async with self.db_session_maker() as session:
 
@@ -70,32 +71,31 @@ class BlockRepository(BaseRepository[Block]):
             return True
 
     async def get_blocks_with_expired_ttl(self):
-
         async with self.db_session_maker() as session:
-
-            query = (select(Block.object_name).where(
-                Block.ttl >= func.current_date()))
+            query = select(Block.object_name).where(
+                Block.ttl.is_not(None),
+                Block.ttl < datetime.now(),
+            )
             result = await session.execute(query)
             return result.scalars().all()
 
     async def get_uuid_blocks_with_expired_ttl(self):
-
         async with self.db_session_maker() as session:
-
-            query = (select(Block.uuid).where(
-                Block.ttl >= func.current_date()))
+            query = select(Block.uuid).where(
+                Block.ttl.is_not(None),
+                Block.ttl < datetime.now(),
+            )
             result = await session.execute(query)
             return result.scalars().all()
 
-    async def add_one_view(self, uuid: UUID):
-
+    async def add_one_view(self, uuid: UUID) -> int | None:
         async with self.db_session_maker() as session:
-
-            stmt = (
-            update(Block)
-            .where(Block.uuid == uuid)
-            .values(views=Block.views + 1)
-        )
-
-            await session.execute(stmt)
+            query = (
+                update(Block)
+                .where(Block.uuid == uuid)
+                .values(views=func.coalesce(Block.views, 0) + 1)
+                .returning(Block.views)
+            )
+            result = await session.execute(query)
             await session.commit()
+            return result.scalar_one_or_none()

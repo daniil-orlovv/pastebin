@@ -1,0 +1,14 @@
+.BlockCreated {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.BlockCreated__btns {
+    display: flex;
+    gap: 5px;
+}
+
+.BlockCreated__input {
+    width: 100%;
+}
