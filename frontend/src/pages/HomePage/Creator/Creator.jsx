@@ -33,7 +33,7 @@ const Creator = ({blocks, block, setBlocks, setBlock}) => {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/blocks/create', {
+      const response = await fetch('http://192.168.1.77:8080/api/blocks/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

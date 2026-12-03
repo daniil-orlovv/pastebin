@@ -16,7 +16,7 @@ function Block() {
     setDeleting(true);
     try {
       const response = await fetch(
-        `http://localhost:8000/api/blocks/delete/${hash_id}`,
+        `http://192.168.1.77:8080/api/blocks/delete/${hash_id}`,
         { method: 'POST' },
       );
 
