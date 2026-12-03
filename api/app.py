@@ -13,7 +13,10 @@ async def init_api(service: BlockService) -> FastAPI:
     app = FastAPI()
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000"],   # адрес фронта
+        allow_origins=[
+            "http://192.168.1.77:3000",
+            "http://localhost:3000",
+            ],
         allow_methods=["*"],
         allow_headers=["*"],
     )
