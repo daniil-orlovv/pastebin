@@ -1,14 +1,15 @@
 import asyncio
 import logging
+import os
 from logging.config import dictConfig
 
 import uvicorn
 from fastapi import FastAPI
-from api.app import init_api
-from logs.settings.logging_settings import logging_config
 
+from api.app import init_api
 from config import Config, load_config
 from db.manager import DBManager
+from logs.settings.logging_settings import logging_config
 from repo.blocks import BlockRepository
 from services.blocks import BlockService
 from services.hash_gen import ShortUuidGenerator
@@ -56,9 +57,13 @@ async def main():
         repo = BlockRepository(session_maker)
         service = BlockService(repo, storage, hash_gen)
 
-        scheduler = SchedulerManager(session_maker, config, service)
-        await scheduler.add_job_rm_object()
-        await scheduler.start()
+        if os.getenv("RUN_SCHEDULER", "false").lower() == "true":
+            scheduler = SchedulerManager(session_maker, config, service)
+            await scheduler.add_job_rm_object()
+            await scheduler.start()
+        # scheduler = SchedulerManager(session_maker, config, service)
+        # await scheduler.add_job_rm_object()
+        # await scheduler.start()
 
         app = await init_api(service)
         await start_server(app, config)
